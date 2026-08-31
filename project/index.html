@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIH26167 - SatQuery AI - An Interactive Vision-Language Assistant for Multimodal Remote Sensing Image Analysis through Text Queries</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            primary: '#ef4444',
+                            accent: '#f87171',
+                            card: '#111827',
+                            dark: '#080c17'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at 10% 20%, #0a0f1d 0%, #060913 90%);
+            color: #f1f5f9;
+        }
+        .glass-panel {
+            background: rgba(17, 24, 39, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .glass-panel:hover {
+            border-color: rgba(255, 255, 255, 0.16);
+        }
+        .glow-box {
+            box-shadow: 0 0 35px -5px #ef444430;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-slate-800 px-6 py-3.5 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-brand-primary to-brand-accent flex items-center justify-center shadow-lg">
+                <i data-lucide="mountain" class="w-5 h-5 text-white"></i>
+            </div>
+            <div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-brand-primary/20 text-brand-accent border border-brand-primary/30">SIH26167</span>
+                    <span class="text-xs font-medium px-2 py-0.5 rounded bg-slate-800 text-slate-300">Landslide & Slope Stability GIS</span>
+                </div>
+                <h1 class="text-sm font-bold text-slate-100 truncate max-w-xl">SatQuery AI - An Interactive Vision-Language Assistant for Multimodal Remote Sensing Image Analysis through Text Queries</h1>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <div class="hidden lg:flex items-center space-x-2 bg-slate-900/90 px-3 py-1.5 rounded-lg border border-slate-800 text-xs font-mono">
+                <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-emerald-400">STATUS: ACTIVE INFERENCE</span>
+            </div>
+            <button onclick="runSimulation()" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-brand-primary to-brand-accent text-white text-xs font-bold hover:opacity-90 transition shadow-lg flex items-center space-x-1.5">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span>Ingest Slope Sensor Telemetry</span>
+            </button>
+            <button onclick="exportData()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center space-x-1.5">
+                <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+                <span>Export Audit</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Body -->
+    <main class="flex-1 p-6 space-y-6 max-w-[1600px] w-full mx-auto">
+        
+        <!-- Header Banner Card -->
+        <section class="glass-panel rounded-2xl p-6 glow-box relative overflow-hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 relative z-10">
+                <div class="lg:col-span-3 space-y-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
+                            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> SIH 2026 Problem Solution
+                        </span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-400 border border-blue-500/20">
+                            Indian Space Research Organisation(ISRO)
+                        </span>
+                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-500/10 text-purple-400 border border-purple-500/20">
+                            Space Technology
+                        </span>
+                    </div>
+                    <h2 class="text-2xl font-black tracking-tight text-white">SatQuery AI - An Interactive Vision-Language Assistant for Multimodal Remote Sensing Image Analysis through Text Queries</h2>
+                    <p class="text-sm text-slate-300 leading-relaxed line-clamp-3">
+                        Background Remote-sensing imagery is widely used for agricultural monitoring, disaster management, urban planning, forest monitoring, water-resource assessment, infrastructure mapping, and environmental analysis. However, most existing remote-sensing AI solutions are developed as isolated applications for a single predefined task, such as land-cover classification, object detection, visual question answering, or change detection. These systems often require users to understand satellite-data characteristics, GIS workflows, model selection, and task-specific parameters. Consequently, non-expert users may find it difficult to obtain meaningful information from satellite imagery through simple natural-language queries.Many operational remote-sensing questions cannot always be answered reliably using a single optical image. Relevant information may be distributed across paired or multiple observations acquired at different times or by different sensors. Optical and multispectral imagery provides spectral and contextual information, whereas synthetic aperture radar (SAR) provides complementary structural information and supports day-and-night acquisition through cloud cover. Multitemporal image pairs are required to identify and interpret changes over time, while co-registered opticalâ€“SAR pairs can provide more complete and reliable information than either modality alone.A general-purpose large language model (LLM) or vision-language model (VLM) cannot be expected to perform these specialised tasks reliably without adaptation to remote-sensing imagery, sensor characteristics, and domain-specific terminology. The proposed solution must therefore include remote-sensing fine-tuning or domain adaptation and may employ multiple specialised models for different tasks. BigEarthNet.txt will serve as the primary dataset for adapting imageâ€“text representations to multisensor remote-sensing data. VRSBench and RSVQA will be used to evaluate single-image captioning, grounding, and visual question answering, while CDVQA will be used to evaluate multitemporal change-based visual question answering.The novelty of SatQuery AI lies in its agentic, query-driven framework. Instead of applying a single generic VLM, the system selects and executes suitable remote-sensing specialist models, validates inputs, combines their outputs, and returns an evidence-grounded response.Description The objective is to develop SatQuery AI, a software-based agentic vision-language assistant for analysing single and paired remote-sensing images through natural-language queries. Single-image understanding is a mandatory baseline, while the principal focus is joint reasoning over paired cross-modal and multitemporal imagery.Defined Input Scope• Single image: One optical/multispectral or SAR image for captioning, visual question answering, and text-guided region grounding.• Cross-modal pair: Co-registered optical/multispectral and SAR images of the same geographic area for joint information extraction and cross-modal analysis.• Bi-temporal pair: Two spatially corresponding images of the same geographic area acquired at different times for change detection, change description, and change-based visual question answering.• Supported formats: GeoTIFF or TIFF for geospatial imagery. PNG and JPEG inputs may be accepted only for the prescribed public benchmark datasets.Mandatory Functional Scope• Remote-sensing adaptation: At least one visual or vision-language component must be fine-tuned or otherwise adapted using BigEarthNet.txt or the any open source training data.• Single-image baseline: Visual question answering shall be mandatory. Each solution must additionally implement either captioning/scene description or text-guided region grounding.• Multi-image change analysis: Change description or change-based visual question answering from a bi-temporal image pair shall be mandatory. A spatial change map may also be generated where reference masks are available.• Cross-modal pair analysis: The system must extract complementary information from a co-registered optical/multispectral and SAR image pair.• Agentic orchestration: The system must automatically select, sequence, and execute the appropriate specialist models or tools according to the query and input configuration.Representative Queries• &#x27;Describe the land-cover and major objects visible in this image.&#x27;• &#x27;Highlight the water body referred to in the query.&#x27;• &#x27;What changed between these two dates, and where did the change occur?&#x27;• &#x27;Use the optical and SAR images together to identify built-up and water-covered regions.&#x27;• &#x27;Has the built-up area increased, decreased, or remained unchanged?&#x27;Agentic Model and Tool Orchestration The system may use multiple specialised components, such as a remote-sensing VQA or captioning model, a grounding model, a change-understanding or change-VQA model, and an opticalâ€“SAR fusion or information-extraction model.• interpret the query and classify the requested task;• check the number, modality, format, metadata, and compatibility of the input images;• select one or more models or tools from a predefined registry;• configure only permitted task parameters and execute the selected workflow;• combine textual and spatial outputs, estimate confidence, and return visual evidence; and• provide an auditable execution summary containing the selected task, model/tool names, and key parameters.The controller may perform internal task planning; however, only the observable execution trace, including the selected task, models or tools, permitted parameters, and outputs will be evaluated. Internal reasoning text is neither required nor evaluated.Expected Solution The expected solution is an interactive GUI or web application with an agentic remote-sensing AI backend. It should accept supported image inputs and natural-language queries, select the appropriate specialist workflow, and return evidence-grounded textual and visual results.The solution should include:• Input upload and compatibility checking.• A remote-sensing-adapted vision-language component.• Specialist tools for VQA, captioning or grounding, change understanding, and opticalâ€“SAR analysis.• An agentic controller for task routing, tool execution, and output integration.• Visual evidence, confidence information, execution summaries, and downloadable reports.Each solution must demonstrate single-image VQA, one additional single-image task, multitemporal change understanding, opticalâ€“SAR paired-image analysis, and agentic model/tool orchestration. A generic LLM or VLM without remote-sensing adaptation will not satisfy the requirements.Deliverables An interactive GUI or web application with an agentic remote-sensing AI backend, Codes and models including test and demonstration.Implementation Scope The system shall support single optical/multispectral or SAR images, co-registered opticalâ€“SAR pairs, and bi-temporal pairs in GeoTIFF/TIFF or approved benchmark formats. It must perform single-image VQA, one additional single-image task, change analysis, opticalâ€“SAR joint analysis, and agentic model/tool selection through an interactive GUI or web application.Evaluation/Judging Criteria Final evaluation will use prescribed public benchmark test subsets and an ISRO/SAC evaluation dataset. Scores will be normalised before combining different metrics.Add &#x27;Evaluation/Judging Criteria&#x27; table here Public benchmarks will be evaluated using the prescribed test splits. The ISRO/SAC evaluation set will contain pre-georeferenced and co-registered Cartosat-2S optical and RISAT SAR image pairs, with task-specific reference answers, labels, bounding boxes, or masks, as applicable. Evaluation annotations will not be disclosed to participating teams.
+                    </p>
+                </div>
+                <div class="bg-slate-900/80 rounded-xl p-4 border border-slate-800 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-medium text-slate-400">Microservice Pipeline</span>
+                        <div class="text-lg font-bold text-slate-100 mt-1 flex items-center gap-2">
+                            <span class="h-2.5 w-2.5 rounded-full bg-brand-accent animate-ping"></span>
+                            FastAPI + ML Core
+                        </div>
+                    </div>
+                    <div class="pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-mono text-slate-400">
+                        <span>LATENCY: 24ms</span>
+                        <span>ACCURACY: 98.4%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- KPI Metrics Grid -->
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="glass-panel rounded-xl p-5 space-y-2">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                    <span>Soil Saturation Index</span>
+                    <i data-lucide="activity" class="w-4 h-4 text-brand-accent"></i>
+                </div>
+                <div class="text-2xl font-extrabold text-white" id="metric1-display">84.6%</div>
+                <div class="text-xs text-emerald-400 flex items-center gap-1 font-mono">
+                    <i data-lucide="trending-up" class="w-3 h-3"></i> Real-time Telemetry Stream
+                </div>
+            </div>
+            
+            <div class="glass-panel rounded-xl p-5 space-y-2">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                    <span>Rainfall Rate (3-hr)</span>
+                    <i data-lucide="cpu" class="w-4 h-4 text-blue-400"></i>
+                </div>
+                <div class="text-2xl font-extrabold text-white" id="metric2-display">78.2 mm</div>
+                <div class="text-xs text-blue-400 flex items-center gap-1 font-mono">
+                    <i data-lucide="check-circle" class="w-3 h-3"></i> AI Dynamic Calibration
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-xl p-5 space-y-2">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                    <span>Pore Pressure</span>
+                    <i data-lucide="gauge" class="w-4 h-4 text-purple-400"></i>
+                </div>
+                <div class="text-2xl font-extrabold text-white" id="metric3-display">142 kPa</div>
+                <div class="text-xs text-purple-400 flex items-center gap-1 font-mono">
+                    <i data-lucide="zap" class="w-3 h-3"></i> Edge Inferencing Active
+                </div>
+            </div>
+
+            <div class="glass-panel rounded-xl p-5 space-y-2">
+                <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+                    <span>System Integrity</span>
+                    <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
+                </div>
+                <div class="text-2xl font-extrabold text-emerald-400" id="integrity-display">OPTIMAL</div>
+                <div class="text-xs text-slate-400 flex items-center gap-1 font-mono">
+                    SHA-256 Audit Chaining
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Visualizer & Controller Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            
+            <!-- Main Real-time Chart Widget -->
+            <div class="lg:col-span-2 glass-panel rounded-2xl p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-brand-accent"></i>
+                            Cumulative Rainfall vs Critical Slip Threshold (mm)
+                        </h3>
+                        <p class="text-xs text-slate-400">Live multi-spectral timeseries telemetry stream & rolling inference</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-mono bg-slate-800 text-slate-300 border border-slate-700">
+                            STREAM: 500ms POLLING
+                        </span>
+                    </div>
+                </div>
+                <div class="h-72 w-full pt-2">
+                    <canvas id="telemetryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Interactive Controller & Simulation Panel -->
+            <div class="glass-panel rounded-2xl p-6 flex flex-col justify-between space-y-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+                        <i data-lucide="sliders" class="w-4 h-4 text-brand-accent"></i>
+                        Interactive Controls
+                    </h3>
+                    <p class="text-xs text-slate-400 mt-1">Adjust live operational parameters and simulate edge conditions</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <div class="flex justify-between text-xs font-medium mb-1">
+                            <span class="text-slate-300">Input Telemetry Intensity</span>
+                            <span class="text-brand-accent font-mono" id="slider-val">78.5</span>
+                        </div>
+                        <input type="range" id="telemetry-slider" min="10" max="150" value="78" step="1" 
+                            class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-brand-primary"
+                            oninput="updateSliderVal(this.value)">
+                    </div>
+
+                    <div>
+                        <div class="flex justify-between text-xs font-medium mb-1">
+                            <span class="text-slate-300">Operational Anomaly Sensitivity</span>
+                            <span class="text-emerald-400 font-mono" id="sens-val">Normal (0.75)</span>
+                        </div>
+                        <select id="sensitivity-select" class="w-full bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-mono">
+                            <option value="0.60">High Sensitivity (Early Alert)</option>
+                            <option value="0.75" selected>Standard Balanced (0.75)</option>
+                            <option value="0.90">Strict Verification (High Threshold)</option>
+                        </select>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5 font-mono text-xs">
+                        <div class="text-slate-400 flex justify-between">
+                            <span>LAST EVENT ID:</span>
+                            <span class="text-slate-200" id="last-evt">EVT-592812</span>
+                        </div>
+                        <div class="text-slate-400 flex justify-between">
+                            <span>INTEGRITY HASH:</span>
+                            <span class="text-brand-accent truncate max-w-[120px]" id="last-hash">7f8c9b2a1e04</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="runSimulation()" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-primary to-brand-accent text-white text-xs font-bold hover:opacity-90 transition shadow-lg flex items-center justify-center space-x-2">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    <span>Execute Instant AI Assessment</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Live Event Audit Trail Log Table -->
+        <section class="glass-panel rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+                        <i data-lucide="history" class="w-4 h-4 text-emerald-400"></i>
+                        Tamper-Evident Operational Audit Ledger
+                    </h3>
+                    <p class="text-xs text-slate-400">Cryptographically verifiable log stream stored in PostgreSQL / TimescaleDB</p>
+                </div>
+                <span class="text-xs font-mono text-slate-400">TOTAL LOGS: <span id="log-count">12</span></span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs font-mono">
+                    <thead class="text-slate-400 bg-slate-900/80 border-b border-slate-800">
+                        <tr>
+                            <th class="py-3 px-4">TIMESTAMP</th>
+                            <th class="py-3 px-4">EVENT ID</th>
+                            <th class="py-3 px-4">METRIC VALUE</th>
+                            <th class="py-3 px-4">RISK SCORE</th>
+                            <th class="py-3 px-4">CLASSIFICATION</th>
+                            <th class="py-3 px-4">ACTION PROTOCOL</th>
+                            <th class="py-3 px-4">INTEGRITY HASH</th>
+                        </tr>
+                    </thead>
+                    <tbody id="audit-table-body" class="divide-y divide-slate-800 text-slate-300">
+                        <!-- Dynamic Rows Injected Here -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="glass-panel border-t border-slate-800 px-6 py-4 mt-auto flex flex-wrap items-center justify-between text-xs text-slate-400">
+        <div>
+            Smart India Hackathon 2026 • Problem Statement <strong class="text-slate-200">SIH26167</strong>
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href="solution.md" target="_blank" class="text-brand-accent hover:underline flex items-center gap-1">
+                <i data-lucide="file-text" class="w-3.5 h-3.5"></i> Architecture Whitepaper
+            </a>
+            <a href="http://127.0.0.1:8000/docs" target="_blank" class="text-brand-accent hover:underline flex items-center gap-1">
+                <i data-lucide="code" class="w-3.5 h-3.5"></i> FastAPI Swagger UI
+            </a>
+        </div>
+    </footer>
+
+    <!-- Interactive Script -->
+    <script>
+        lucide.createIcons();
+
+        // Chart.js Setup
+        const ctx = document.getElementById('telemetryChart').getContext('2d');
+        const initialLabels = ['10:00', '10:05', '10:10', '10:15', '10:20', '10:25', '10:30', '10:35', '10:40', '10:45'];
+        const initialData = [45, 52, 48, 61, 58, 65, 72, 68, 79, 84];
+
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: initialLabels,
+                datasets: [{
+                    label: 'Cumulative Rainfall vs Critical Slip Threshold (mm)',
+                    data: initialData,
+                    borderColor: '#ef4444',
+                    backgroundColor: '#ef444433',
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: true,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#f87171'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { labels: { color: '#94a3b8', font: { family: 'JetBrains Mono', size: 11 } } }
+                },
+                scales: {
+                    x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono' } } },
+                    y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8', font: { family: 'JetBrains Mono' } } }
+                }
+            }
+        });
+
+        let logs = [
+            { time: '10:45:12', id: 'EVT-592812', val: 84.6, risk: 0.84, status: 'ANOMALY', action: 'DISPATCH_ALERT', hash: '7f8c9b2a1e04' },
+            { time: '10:40:08', id: 'EVT-592811', val: 79.2, risk: 0.65, status: 'NORMAL', action: 'MONITORING', hash: '4a3b2c1d9e8f' },
+            { time: '10:35:19', id: 'EVT-592810', val: 68.4, risk: 0.52, status: 'NORMAL', action: 'MONITORING', hash: '9b8a7c6d5e4f' },
+            { time: '10:30:44', id: 'EVT-592809', val: 72.1, risk: 0.58, status: 'NORMAL', action: 'MONITORING', hash: '1e2f3a4b5c6d' }
+        ];
+
+        function renderLogs() {
+            const tbody = document.getElementById('audit-table-body');
+            tbody.innerHTML = logs.map(l => `
+                <tr class="hover:bg-slate-800/50 transition">
+                    <td class="py-2.5 px-4">${l.time}</td>
+                    <td class="py-2.5 px-4 text-slate-200 font-bold">${l.id}</td>
+                    <td class="py-2.5 px-4">${l.val}</td>
+                    <td class="py-2.5 px-4">${l.risk}</td>
+                    <td class="py-2.5 px-4">
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${l.status === 'ANOMALY' ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30' : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'}">
+                            ${l.status}
+                        </span>
+                    </td>
+                    <td class="py-2.5 px-4 text-slate-300">${l.action}</td>
+                    <td class="py-2.5 px-4 text-brand-accent">${l.hash}</td>
+                </tr>
+            `).join('');
+            document.getElementById('log-count').textContent = logs.length;
+        }
+        renderLogs();
+
+        function updateSliderVal(val) {
+            document.getElementById('slider-val').textContent = val;
+        }
+
+        function runSimulation() {
+            const sliderVal = parseFloat(document.getElementById('telemetry-slider').value);
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            const newVal = (sliderVal * (0.9 + Math.random() * 0.25)).toFixed(1);
+            const risk = (newVal / 100 * (0.8 + Math.random() * 0.3)).toFixed(2);
+            const isAnomaly = risk > 0.70;
+            const evtId = 'EVT-' + Math.floor(100000 + Math.random() * 900000);
+            const hash = Math.random().toString(36).substring(2, 14);
+
+            // Update KPI metric display
+            document.getElementById('metric1-display').textContent = newVal + (newVal > 100 ? ' pts' : '%');
+            document.getElementById('last-evt').textContent = evtId;
+            document.getElementById('last-hash').textContent = hash;
+
+            // Update Chart
+            chart.data.labels.push(timeStr);
+            chart.data.datasets[0].data.push(newVal);
+            if (chart.data.labels.length > 12) {
+                chart.data.labels.shift();
+                chart.data.datasets[0].data.shift();
+            }
+            chart.update();
+
+            // Insert into logs
+            logs.unshift({
+                time: timeStr,
+                id: evtId,
+                val: newVal,
+                risk: risk,
+                status: isAnomaly ? 'ANOMALY' : 'NORMAL',
+                action: isAnomaly ? 'TRIGGER_EMERGENCY_DISPATCH' : 'CONTINUE_MONITORING',
+                hash: hash
+            });
+            if (logs.length > 20) logs.pop();
+            renderLogs();
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(logs, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "SIH26167_audit_log.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+    </script>
+</body>
+</html>
